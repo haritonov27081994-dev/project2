@@ -3,76 +3,122 @@
 {% block page_title %}iБАД | {{ product.title }}{% endblock page_title %}
 
 {% block page_content %}
-  <a href="{% url 'products:product_list' %}" style="color: #2e7d32; text-decoration: none; font-weight: bold;">&larr; Назад к каталогу</a>
+  <div style="max-width: 900px; margin: 0 auto;">
+    <a href="{% url 'products:product_list' %}" style="color: #2e7d32; text-decoration: none; font-weight: bold;">&larr; Назад к каталогу</a>
 
-  <div class="detail-card">
-    {% if product.image %}
-      <img src="{{ product.image.url }}" alt="{{ product.title }}" class="detail-img">
-    {% endif %}
+    <div class="detail-card" style="max-width: 100%;">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.title }}" class="detail-img">
+      {% endif %}
 
-    {% if product.category %}
-      <a href="{% url 'products:product_list_by_category' category_slug=product.category.slug %}" class="category-tag" style="text-decoration: none;">
-        {{ product.category.name }}
-      </a>
-    {% endif %}
-
-    <h1>{{ product.title }}</h1>
-    <p class="detail-meta">
-      <strong>ID:</strong> {{ product.id }} |
-      <strong>Продавец:</strong> {{ product.seller.username|default:"Администрация iБАД" }} |
-      <strong>Просмотров:</strong> {{ product.viewed_by_users.count }}
-    </p>
-
-    {% if product.manufacturer %}
-      <div class="manufacturer-box">
-        <strong>Производитель:</strong> {{ product.manufacturer.name }} ({{ product.manufacturer.country }})
-        {% if product.manufacturer.website %}
-          &nbsp;|&nbsp; <a href="{{ product.manufacturer.website }}" target="_blank" rel="noopener" style="color: #2e7d32;">Официальный сайт &nearr;</a>
-        {% endif %}
-      </div>
-    {% endif %}
-
-    <p class="detail-description"><strong>Описание и дозировка:</strong> {{ product.description }}</p>
-
-    {% if user.is_authenticated and user.is_staff %}
-      <div class="owner-panel">
-        <p>
-          ⚙️ Статус: <strong>{{ product.get_status_display }}</strong> | Добавлен: {{ product.created_at|date:"d.m.Y" }}
-        </p>
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <a href="{% url 'products:product_edit' product_id=product.id %}" class="btn-sm-edit">✏️ Редактировать товар</a>
-          <a href="{% url 'products:product_remove' product_id=product.id %}" class="btn-sm-delete">🗑️ Удалить товар</a>
-        </div>
-      </div>
-    {% endif %}
-
-    <div class="detail-price">Цена: {{ product.price }} руб.</div>
-
-    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-      <button type="button"
-              class="btn-primary js-add-to-cart"
-              data-url="{% url 'cart:cart_add' product_id=product.id %}">
-        🛒 Добавить в корзину
-      </button>
-
-      {% if user.is_authenticated %}
-        <form action="{% url 'products:toggle_favorite' product_id=product.id %}" method="post" style="margin: 0;">
-          {% csrf_token %}
-          {% if user in product.favorited_by.all %}
-            <button type="submit" class="btn-fav btn-fav-active" style="padding: 10px 18px; font-size: 15px;">
-              ❤️ В избранном ({{ product.favorited_by.count }})
-            </button>
-          {% else %}
-            <button type="submit" class="btn-fav" style="padding: 10px 18px; font-size: 15px;">
-              🤍 Добавить в избранное ({{ product.favorited_by.count }})
-            </button>
-          {% endif %}
-        </form>
-      {% else %}
-        <a href="{% url 'users:login' %}" class="btn-fav" style="padding: 10px 18px; font-size: 15px; text-decoration: none;">
-          🤍 Войдите, чтобы добавить в избранное
+      {% if product.category %}
+        <a href="{% url 'products:product_list_by_category' category_slug=product.category.slug %}" class="category-tag" style="text-decoration: none;">
+          {{ product.category.name }}
         </a>
       {% endif %}
+
+      <h1>{{ product.title }}</h1>
+      <p class="detail-meta">
+        <strong>ID:</strong> {{ product.id }} |
+        <strong>Продавец:</strong> {{ product.seller.username|default:"Администрация iБАД" }} |
+        <strong>Просмотров:</strong> {{ product.viewed_by_users.count }}
+      </p>
+
+      {% if product.manufacturer %}
+        <div class="manufacturer-box">
+          <strong>Производитель:</strong> {{ product.manufacturer.name }} ({{ product.manufacturer.country }})
+          {% if product.manufacturer.website %}
+            &nbsp;|&nbsp; <a href="{{ product.manufacturer.website }}" target="_blank" rel="noopener" style="color: #2e7d32;">Официальный сайт &nearr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <p class="detail-description"><strong>Описание и дозировка:</strong> {{ product.description }}</p>
+
+      {% if user.is_authenticated and user.is_staff %}
+        <div class="owner-panel">
+          <p>
+            ⚙️ Статус: <strong>{{ product.get_status_display }}</strong> | Добавлен: {{ product.created_at|date:"d.m.Y" }}
+          </p>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{% url 'products:product_edit' product_id=product.id %}" class="btn-sm-edit">✏️ Редактировать товар</a>
+            <a href="{% url 'products:product_remove' product_id=product.id %}" class="btn-sm-delete">🗑️ Удалить товар</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="detail-price">Цена: {{ product.price }} руб.</div>
+
+      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <button type="button"
+                class="btn-primary js-add-to-cart"
+                data-url="{% url 'cart:cart_add' product_id=product.id %}">
+          🛒 Добавить в корзину
+        </button>
+
+        {% if user.is_authenticated %}
+          <form action="{% url 'products:toggle_favorite' product_id=product.id %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            {% if user in product.favorited_by.all %}
+              <button type="submit" class="btn-fav btn-fav-active" style="padding: 10px 18px; font-size: 15px;">
+                ❤️ В избранном ({{ product.favorited_by.count }})
+              </button>
+            {% else %}
+              <button type="submit" class="btn-fav" style="padding: 10px 18px; font-size: 15px;">
+                🤍 Добавить в избранное ({{ product.favorited_by.count }})
+              </button>
+            {% endif %}
+          </form>
+        {% else %}
+          <a href="{% url 'users:login' %}" class="btn-fav" style="padding: 10px 18px; font-size: 15px; text-decoration: none;">
+            🤍 Войдите, чтобы добавить в избранное
+          </a>
+        {% endif %}
+      </div>
     </div>
+
+    <!-- Блок рекомендаций совместимых добавок -->
+    {% if recommended_products %}
+      <section class="recommendations-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+          <h2 style="color: #2e7d32; font-size: 22px;">🤝 С этим товаром часто берут</h2>
+          <a href="{% url 'products:compatibility' %}" style="color: #2e7d32; font-size: 14px; font-weight: bold; text-decoration: none;">
+            Проверить полную совместимость &rarr;
+          </a>
+        </div>
+
+        <p class="synergy-note">💡 {{ synergy_reason }}</p>
+
+        <div class="rec-grid">
+          {% for rec in recommended_products %}
+            <div class="rec-card">
+              <div>
+                {% if rec.category %}
+                  <span class="category-tag">{{ rec.category.name }}</span>
+                {% endif %}
+                <h3>
+                  <a href="{% url 'products:product_detail' product_id=rec.id %}">{{ rec.title }}</a>
+                </h3>
+                <p style="font-size: 13px; color: #666; margin-top: 6px; line-height: 1.4;">
+                  {{ rec.description|truncatewords:9 }}
+                </p>
+              </div>
+
+              <div style="margin-top: 14px;">
+                <div style="font-weight: bold; color: #2e7d32; font-size: 16px; margin-bottom: 8px;">
+                  {{ rec.price }} руб.
+                </div>
+                <button type="button"
+                        class="btn-primary js-add-to-cart"
+                        data-url="{% url 'cart:cart_add' product_id=rec.id %}"
+                        style="width: 100%; padding: 8px; font-size: 13px;">
+                  + В корзину
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
   </div>
 {% endblock page_content %}

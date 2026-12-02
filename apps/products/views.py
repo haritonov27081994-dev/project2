@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -59,6 +60,48 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         if self.request.user.is_authenticated:
             product.viewed_by_users.add(self.request.user)
         return product
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        product = self.object
+        title_lower = product.title.lower()
+
+        synergy_rules = [
+            ('d3', ['k2', 'магний', 'омега-3'], 'Витамин K2 направляет кальций в кости, магний активирует D3, а Омега-3 улучшает его усвоение.'),
+            ('железо', ['витамин c', 'метилфолат', 'b12'], 'Витамин C повышает усвоение железа в 2–3 раза, а B9 и B12 участвуют в кроветворении.'),
+            ('магний', ['витамины группы b', 'd3', 'мелатонин'], 'Витамины группы B (особенно B6) помогают магнию проникать внутрь клеток и усиливают антистресс-эффект.'),
+            ('цинк', ['витамин c', 'витамин a', 'селен'], 'Вместе с витамином C и селеном цинк создает мощную антиоксидантную защиту для иммунитета.'),
+            ('коллаген', ['витамин c', 'коэнзим'], 'Витамин C необходим для синтеза собственного коллагена в коже и суставах.'),
+            ('омега', ['d3', 'коэнзим', 'лецитин'], 'Полезные жиры усиливают биодоступность жирорастворимых антиоксидантов и поддерживают сосуды.'),
+            ('протеин', ['креатин', 'bcaa', 'l-карнитин'], 'Идеальная связка для роста мышц, силовых показателей и быстрого восстановления после тренировок.'),
+            ('креатин', ['протеин', 'bcaa', 'магний'], 'Совместный прием белка и креатина ускоряет прирост сухой мышечной массы.'),
+        ]
+
+        all_published = Product.objects.filter(status='published').exclude(id=product.id)
+        recommended_products = []
+        synergy_reason = "Эти добавки отлично дополняют друг друга в ежедневном рационе и не конкурируют за усвоение."
+
+        for keyword, target_words, reason in synergy_rules:
+            if keyword in title_lower:
+                # Фильтруем в Python с помощью .lower(), чтобы корректно искать кириллицу в SQLite
+                matches = [
+                    p for p in all_published
+                    if any(word in p.title.lower() for word in target_words)
+                ]
+                if matches:
+                    recommended_products = matches[:4]
+                    synergy_reason = reason
+                    break
+
+        if not recommended_products:
+            recommended_products = list(
+                all_published.exclude(category=product.category).order_by('?')[:4]
+            )
+
+        context['recommended_products'] = recommended_products
+        context['synergy_reason'] = synergy_reason
+        return context
+
 
 
 class ProductCreateView(StaffRequiredMixin, CreateView):
