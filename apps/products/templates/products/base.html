@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block page_title %}{% endblock page_title %}</title>
   <link rel="icon" href="{% static 'images/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=7">
 </head>
 <body>
 
@@ -16,13 +16,12 @@
         <span class="brand-logo">iБАД</span>
         <a href="{% url 'products:home' %}" class="nav-link">Главная</a>
         <a href="{% url 'products:product_list' %}" class="nav-link">Каталог БАДов</a>
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and user.is_staff %}
           <a href="{% url 'products:product_add' %}" class="nav-link-accent">+ Добавить товар</a>
         {% endif %}
       </div>
 
       <div class="nav-group">
-        <!-- Ссылка на корзину со счетчиком, который обновляется через JS -->
         <a href="{% url 'cart:cart_detail' %}" class="cart-nav-btn">
           🛒 Корзина <span id="cart-counter" class="cart-badge">{{ cart_total_items }}</span>
         </a>
@@ -42,7 +41,6 @@
   </header>
 
   <main>
-    <!-- Контейнер для уведомлений (и серверных Django messages, и JS-уведомлений корзины) -->
     <div id="messages-container" class="messages-container">
       {% if messages %}
         {% for message in messages %}

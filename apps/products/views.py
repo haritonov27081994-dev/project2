@@ -8,6 +8,12 @@ from .models import Category, Product
 from .forms import ProductForm
 
 
+class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Доступ разрешен только администраторам (is_staff=True)."""
+    def test_func(self):
+        return self.request.user.is_staff
+
+
 class HomePageView(TemplateView):
     template_name = 'products/index.html'
 
@@ -46,7 +52,7 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         if product.status == 'published':
             return True
         user = self.request.user
-        return user.is_authenticated and (product.seller == user or user.is_staff)
+        return user.is_authenticated and user.is_staff
 
     def get_object(self, queryset=None):
         product = super().get_object(queryset)
@@ -55,33 +61,27 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         return product
 
 
-class ProductCreateView(LoginRequiredMixin, CreateView):
+class ProductCreateView(StaffRequiredMixin, CreateView):
     model = Product
     form_class = ProductForm
     template_name = 'products/product_form.html'
-    success_url = reverse_lazy('users:profile')
+    success_url = reverse_lazy('products:product_list')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['title'] = "Добавить новый товар"
         context['h1'] = "Добавление БАДа в каталог"
-        context['submit_button_text'] = "Отправить на проверку"
+        context['submit_button_text'] = "Опубликовать в каталоге"
         return context
 
     def form_valid(self, form):
         form.instance.seller = self.request.user
-        form.instance.status = 'pending'
-        messages.success(self.request, "Товар успешно добавлен и отправлен на проверку!")
+        form.instance.status = 'published'
+        messages.success(self.request, "Товар успешно добавлен и опубликован в каталоге!")
         return super().form_valid(form)
 
 
-class SellerOrStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        product = self.get_object()
-        return product.seller == self.request.user or self.request.user.is_staff
-
-
-class ProductUpdateView(SellerOrStaffMixin, UpdateView):
+class ProductUpdateView(StaffRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'products/product_form.html'
@@ -95,8 +95,6 @@ class ProductUpdateView(SellerOrStaffMixin, UpdateView):
         return context
 
     def form_valid(self, form):
-        if not self.request.user.is_staff:
-            form.instance.status = 'pending'
         messages.success(self.request, "Изменения товара успешно сохранены!")
         return super().form_valid(form)
 
@@ -104,12 +102,12 @@ class ProductUpdateView(SellerOrStaffMixin, UpdateView):
         return reverse_lazy('products:product_detail', kwargs={'product_id': self.object.id})
 
 
-class ProductDeleteView(SellerOrStaffMixin, DeleteView):
+class ProductDeleteView(StaffRequiredMixin, DeleteView):
     model = Product
     template_name = 'products/product_remove_confirm.html'
     context_object_name = 'product'
     pk_url_kwarg = 'product_id'
-    success_url = reverse_lazy('users:profile')
+    success_url = reverse_lazy('products:product_list')
 
     def form_valid(self, form):
         messages.success(self.request, f'Товар «{self.object.title}» удален.')
@@ -128,7 +126,6 @@ class ToggleFavoriteView(LoginRequiredMixin, View):
             product.favorited_by.add(request.user)
             messages.success(request, f'Товар «{product.title}» успешно добавлен в избранное!')
 
-        # Возвращаем пользователя на ту же страницу, где он нажал кнопку
         next_url = request.META.get('HTTP_REFERER')
         if next_url:
             return redirect(next_url)
