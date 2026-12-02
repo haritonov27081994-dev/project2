@@ -467,3 +467,106 @@ button {
 }
 
 .viewed-chip:hover { background-color: var(--primary-light); }
+
+/* Конфигуратор совместимости веществ */
+.compat-container {
+  max-width: 820px;
+  margin: 15px auto;
+}
+
+.compat-selector-card,
+.compat-result-card {
+  background-color: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 24px;
+}
+
+.compat-selector-card {
+  border: 1px solid var(--border-color);
+}
+
+.compat-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 15px;
+  align-items: end;
+}
+
+.compat-plus {
+  font-size: 26px;
+  font-weight: bold;
+  color: var(--primary);
+  padding-bottom: 8px;
+  text-align: center;
+}
+
+.quick-pair-btn {
+  background-color: var(--bg-page);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-dark);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.quick-pair-btn:hover {
+  background-color: var(--primary);
+  color: #fff;
+}
+
+.compat-result-card {
+  border-left: 6px solid var(--primary);
+  transition: all 0.25s ease;
+}
+
+.status-good-card { border-left-color: var(--primary); }
+.status-bad-card { border-left-color: var(--danger); }
+.status-neutral-card { border-left-color: #f57f17; }
+
+.compat-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
+
+.badge-good { background-color: var(--primary-light); color: var(--primary-dark); }
+.badge-bad { background-color: var(--danger-light); color: var(--danger); }
+.badge-neutral { background-color: #fff8e1; color: #f57f17; }
+
+.compat-result-card h2 {
+  color: var(--text-main);
+  margin-bottom: 12px;
+  font-size: 21px;
+}
+
+.compat-article {
+  line-height: 1.65;
+  color: #444;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.compat-advice {
+  background-color: var(--bg-soft);
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+@media (max-width: 600px) {
+  .compat-grid {
+    grid-template-columns: 1fr;
+  }
+  .compat-plus {
+    padding: 0;
+  }
+}

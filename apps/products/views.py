@@ -130,3 +130,7 @@ class ToggleFavoriteView(LoginRequiredMixin, View):
         if next_url:
             return redirect(next_url)
         return redirect('products:product_detail', product_id=product.id)
+
+
+class CompatibilityView(TemplateView):
+    template_name = 'products/compatibility.html'

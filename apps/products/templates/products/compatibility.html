@@ -1,0 +1,241 @@
+{% extends "products/base.html" %}
+
+{% block page_title %}iБАД | Конфигуратор совместимости веществ{% endblock page_title %}
+
+{% block page_content %}
+  <div class="compat-container">
+    <h1 style="color: #2e7d32; margin-bottom: 10px;">🧪 Конфигуратор совместимости БАДов</h1>
+    <p style="color: #555; line-height: 1.5; margin-bottom: 24px;">
+      Выберите два вещества, которые планируете принимать вместе, чтобы узнать, усиливают ли они действие друг друга или конкурируют за усвоение в организме.
+    </p>
+
+    <!-- Блок выбора пары веществ -->
+    <div class="compat-selector-card">
+      <div class="compat-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="substance-1">Вещество №1:</label>
+          <select id="substance-1">
+            <option value="d3">Витамин D3</option>
+            <option value="k2">Витамин K2 (MK-7)</option>
+            <option value="magnesium">Магний</option>
+            <option value="iron">Железо</option>
+            <option value="vit_c">Витамин C</option>
+            <option value="zinc">Цинк</option>
+            <option value="copper">Медь</option>
+            <option value="calcium">Кальций</option>
+            <option value="omega3">Омега-3 (ЭПК/ДГК)</option>
+            <option value="b_complex">Витамины группы B (B6, B9, B12)</option>
+          </select>
+        </div>
+
+        <div class="compat-plus">+</div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="substance-2">Вещество №2:</label>
+          <select id="substance-2">
+            <option value="k2">Витамин K2 (MK-7)</option>
+            <option value="d3">Витамин D3</option>
+            <option value="magnesium">Магний</option>
+            <option value="iron">Железо</option>
+            <option value="vit_c">Витамин C</option>
+            <option value="zinc">Цинк</option>
+            <option value="copper">Медь</option>
+            <option value="calcium">Кальций</option>
+            <option value="omega3">Омега-3 (ЭПК/ДГК)</option>
+            <option value="b_complex">Витамины группы B (B6, B9, B12)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Быстрые популярные пары -->
+      <div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid #eee;">
+        <span style="font-size: 13px; color: #666; font-weight: bold; display: block; margin-bottom: 8px;">
+          Популярные комбинации для быстрой проверки:
+        </span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="quick-pair-btn" data-a="d3" data-b="k2">Витамин D3 + K2</button>
+          <button type="button" class="quick-pair-btn" data-a="iron" data-b="vit_c">Железо + Витамин C</button>
+          <button type="button" class="quick-pair-btn" data-a="zinc" data-b="copper">Цинк + Медь</button>
+          <button type="button" class="quick-pair-btn" data-a="iron" data-b="calcium">Железо + Кальций</button>
+          <button type="button" class="quick-pair-btn" data-a="magnesium" data-b="b_complex">Магний + Витамин B6</button>
+          <button type="button" class="quick-pair-btn" data-a="d3" data-b="omega3">Витамин D3 + Омега-3</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Карточка с результатом и научно-популярной статьей -->
+    <div id="compat-result" class="compat-result-card"></div>
+
+    <p style="font-size: 12px; color: #777; margin-top: 20px; line-height: 1.4;">
+      * Информация носит ознакомительный научно-популярный характер и не заменяет консультацию лечащего врача.
+    </p>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const select1 = document.getElementById('substance-1');
+      const select2 = document.getElementById('substance-2');
+      const resultBox = document.getElementById('compat-result');
+      const quickBtns = document.querySelectorAll('.quick-pair-btn');
+
+      const names = {
+        d3: 'Витамин D3',
+        k2: 'Витамин K2 (MK-7)',
+        magnesium: 'Магний',
+        iron: 'Железо',
+        vit_c: 'Витамин C',
+        zinc: 'Цинк',
+        copper: 'Медь',
+        calcium: 'Кальций',
+        omega3: 'Омега-3 (ЭПК/ДГК)',
+        b_complex: 'Витамины группы B'
+      };
+
+      // База знаний взаимодействия веществ (ключ формируется сортировкой двух ID через "+")
+      const interactions = {
+        'd3+k2': {
+          status: 'good',
+          badge: '🟢 Идеальная синергия (отлично сочетаются)',
+          title: 'Почему Витамин D3 и Витамин K2 нужно принимать вместе?',
+          text: 'Витамин D3 многократно усиливает всасывание кальция из кишечника в кровь. Но сам по себе D3 не решает, куда именно этот кальций отправится дальше. Тут вступает в игру витамин K2 (особенно в форме MK-7): он активирует специальный белок остеокальцин, который «забирает» кальций из кровотока и встраивает его строго в костную ткань и зубы, не давая ему откладываться на стенках сосудов. При высоких дозировках D3 (от 2000–5000 МЕ) прием K2 делает курс максимально безопасным и эффективным.',
+          advice: 'Принимайте обе добавки одновременно утром или в обед вместе с пищей, содержащей полезные жиры.',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='vitamins' %}"
+        },
+        'd3+magnesium': {
+          status: 'good',
+          badge: '🟢 Синергия (необходимый кофактор)',
+          title: 'Зачем магний нужен для усвоения витамина D3?',
+          text: 'Витамин D3 попадает в организм в неактивной форме. Чтобы печень и почки превратили его в активный гормон (кальцитриол), ферментам организма критически необходим магний. Если у человека дефицит магния, даже высокие дозы витамина D3 могут плохо поднимать его уровень в анализах. В свою очередь, витамин D3 улучшает усвоение магния в кишечнике.',
+          advice: 'Витамин D3 лучше пить в первой половине дня за завтраком, а магний (особенно глицинат) — вечером за 1–2 часа до сна.',
+          categoryUrl: "{% url 'products:product_list' %}"
+        },
+        'd3+omega3': {
+          status: 'good',
+          badge: '🟢 Отличная совместимость',
+          title: 'Почему Омега-3 помогает усвоению витамина D3?',
+          text: 'Витамин D3 является жирорастворимым соединением — для его всасывания в тонком кишечнике необходимо присутствие жиров и выделение желчи. Капсула Омега-3 создает идеальную липидную среду для усвоения холекальциферола, даже если ваш завтрак был не слишком жирным. Кроме того, оба вещества дополняют друг друга в поддержке иммунитета и сосудов.',
+          advice: 'Можно принимать в один прием пищи (например, за завтраком).',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='healthy-fats' %}"
+        },
+        'iron+vit_c': {
+          status: 'good',
+          badge: '🟢 Золотой стандарт синергии',
+          title: 'Как Витамин C повышает биодоступность железа?',
+          text: 'Негемовое железо (которое содержится в растительной пище и большинстве добавок) в желудке часто находится в трехвалентной форме (Fe³⁺), которая плохо проходит через стенку кишечника. Аскорбиновая кислота (Витамин C) восстанавливает его до легкоусвояемой двухвалентной формы (Fe²⁺) и образует с ним растворимый комплекс, не давая железу выпадать в осадок. Добавление 100–250 мг витамина C способно увеличить усвоение железа в 2–3 раза.',
+          advice: 'Запивайте капсулу железа водой с добавлением витамина C (если у вас не хелатное железо, которое уже хорошо усваивается само по себе).',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        },
+        'magnesium+b_complex': {
+          status: 'good',
+          badge: '🟢 Синергия для нервной системы',
+          title: 'Почему Магний и витамины группы B работают в команде?',
+          text: 'Витамин B6 (пиридоксин) работает как «проводник» для ионов магния: он облегчает их проникновение через клеточные мембраны и удерживает магний внутри клеток. Именно поэтому классические антистресс-комплексы почти всегда объединяют магний с витамином B6. Вместе они участвуют в синтезе серотонина и ГАМК — главных нейромедиаторов спокойствия и глубокого сна.',
+          advice: 'Отлично сочетаются в одном приеме. Витамины B лучше пить утром/днем, а магний — во второй половине дня.',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        },
+        'copper+zinc': {
+          status: 'bad',
+          badge: '🔴 Антагонизм (конкурируют за усвоение)',
+          title: 'Почему Цинк и Медь мешают друг другу при одновременном приеме?',
+          text: 'Цинк и медь всасываются в тонком кишечнике через одни и те же транспортные белки (металлотионеины). Когда в кишечник попадает высокая доза цинка (например, 30–50 мг), он стимулирует выработку белка, который прочно связывает медь и выводит ее из организма, блокируя всасывание. При длительном приеме цинка без учета меди может развиться дефицит меди, что сказывается на уровне железа и состоянии сосудов.',
+          advice: 'Разносите прием по времени минимум на 2–4 часа: например, цинк после обеда, а медь — за завтраком.',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        },
+        'calcium+iron': {
+          status: 'bad',
+          badge: '🔴 Сильный антагонизм (не совмещать)',
+          title: 'Почему Кальций блокирует всасывание Железа?',
+          text: 'Кальций — единственный известный минерал, способный одновременно тормозить усвоение как растительного (негемового), так и животного (гемового) железа. Ионы кальция конкурируют с железом на уровне транспортных каналов клеток кишечника (DMT1). Прием препаратов железа вместе с кальцием (или молочными продуктами) может снизить усвоение железа на 50–60%.',
+          advice: 'Обязательно делайте перерыв между приемом железа и кальция не менее 3–4 часов.',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        },
+        'iron+zinc': {
+          status: 'bad',
+          badge: '🔴 Антагонизм (конкуренция минералов)',
+          title: 'Почему Железо и Цинк не стоит пить в одной капсуле натощак?',
+          text: 'Оба элемента являются двухвалентными металлами и используют схожие механизмы транспорта в слизистой оболочке кишечника. При одновременном приеме в высоких дозах железо подавляет всасывание цинка, а избыток цинка может ухудшать транспорт железа.',
+          advice: 'Разделите прием на разное время суток (например, железо утром, цинк днем после еды).',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        },
+        'calcium+magnesium': {
+          status: 'neutral',
+          badge: '🟡 Условная совместимость (зависит от дозировки)',
+          title: 'Как правильно сочетать Кальций и Магний?',
+          text: 'В организме кальций отвечает за сокращение мышц и передачу нервного импульса, а магний — за расслабление. В небольших профилактических дозах (в соотношении примерно 2:1 в пользу кальция) они работают гармонично. Однако при приеме высоких лечебных доз (от 400–500 мг) эти два минерала начинают конкурировать за всасывание в кишечнике.',
+          advice: 'Если принимаете высокие дозировки каждого минерала отдельно, лучше разнести их на разные приемы пищи (кальций днем, магний вечером).',
+          categoryUrl: "{% url 'products:product_list_by_category' category_slug='minerals' %}"
+        }
+      };
+
+      function updateResult() {
+        const a = select1.value;
+        const b = select2.value;
+
+        if (a === b) {
+          resultBox.className = 'compat-result-card status-neutral-card';
+          resultBox.innerHTML = `
+            <span class="compat-badge badge-neutral">🟡 Выбрано одно и то же вещество</span>
+            <h2>${names[a]} + ${names[b]}</h2>
+            <p>Вы выбрали одинаковые добавки в обоих полях. Выберите два разных вещества, чтобы проверить их взаимное влияние и правила сочетания.</p>
+          `;
+          return;
+        }
+
+        // Сортируем ключи по алфавиту, чтобы порядок выбора (A+B или B+A) не имел значения
+        const key = [a, b].sort().join('+');
+        const info = interactions[key];
+
+        if (info) {
+          const cardClass = info.status === 'good'
+            ? 'status-good-card'
+            : (info.status === 'bad' ? 'status-bad-card' : 'status-neutral-card');
+          const badgeClass = info.status === 'good'
+            ? 'badge-good'
+            : (info.status === 'bad' ? 'badge-bad' : 'badge-neutral');
+
+          resultBox.className = `compat-result-card ${cardClass}`;
+          resultBox.innerHTML = `
+            <span class="compat-badge ${badgeClass}">${info.badge}</span>
+            <h2>${info.title}</h2>
+            <p class="compat-article">${info.text}</p>
+            <div class="compat-advice">
+              <strong>💡 Как принимать правильно:</strong> ${info.advice}
+            </div>
+            <a href="${info.categoryUrl}" class="btn-primary" style="margin-top: 15px;">
+              Посмотреть эти добавки в каталоге &rarr;
+            </a>
+          `;
+        } else {
+          resultBox.className = 'compat-result-card status-good-card';
+          resultBox.innerHTML = `
+            <span class="compat-badge badge-good">🟢 Совместимы (не мешают друг другу)</span>
+            <h2>${names[a]} и ${names[b]}: можно принимать в один день</h2>
+            <p class="compat-article">
+              Между веществами <strong>${names[a]}</strong> и <strong>${names[b]}</strong> не выявлено негативного антагонизма. Они используют разные транспортные пути в желудочно-кишечном тракте и не блокируют всасывание друг друга.
+            </p>
+            <div class="compat-advice">
+              <strong>💡 Общее правило приема:</strong> Жирорастворимые добавки (D3, K2, Омега-3) принимайте во время еды, содержащей жиры, а водорастворимые витамины и минералы запивайте чистой водой после еды для комфорта желудка.
+            </div>
+            <a href="{% url 'products:product_list' %}" class="btn-primary" style="margin-top: 15px;">
+              Перейти в каталог БАДов &rarr;
+            </a>
+          `;
+        }
+      }
+
+      select1.addEventListener('change', updateResult);
+      select2.addEventListener('change', updateResult);
+
+      quickBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          select1.value = btn.dataset.a;
+          select2.value = btn.dataset.b;
+          updateResult();
+        });
+      });
+
+      // Запускаем первый расчет при открытии страницы
+      updateResult();
+    });
+  </script>
+{% endblock page_content %}
