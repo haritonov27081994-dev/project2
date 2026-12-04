@@ -28,18 +28,30 @@ class ProductListView(ListView):
     def get_queryset(self):
         queryset = Product.objects.filter(status='published').order_by('-created_at')
         category_slug = self.kwargs.get('category_slug')
+        self.search_query = self.request.GET.get('q', '').strip()
+
         if category_slug:
             self.current_category = get_object_or_404(Category, slug=category_slug)
             queryset = queryset.filter(category=self.current_category)
         else:
             self.current_category = None
+
+        if self.search_query:
+            q_lower = self.search_query.lower()
+            queryset = [
+                p for p in queryset
+                if q_lower in p.title.lower() or q_lower in p.description.lower()
+            ]
+
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = Category.objects.all()
         context['current_category'] = getattr(self, 'current_category', None)
+        context['search_query'] = getattr(self, 'search_query', '')
         return context
+
 
 
 class ProductDetailView(UserPassesTestMixin, DetailView):

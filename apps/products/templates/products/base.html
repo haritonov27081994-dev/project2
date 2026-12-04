@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block page_title %}{% endblock page_title %}</title>
   <link rel="icon" href="{% static 'images/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
 </head>
 <body>
 
@@ -21,6 +21,16 @@
           <a href="{% url 'products:product_add' %}" class="nav-link-accent">+ Добавить товар</a>
         {% endif %}
       </div>
+
+      <!-- Строка поиска в хедере -->
+      <form action="{% url 'products:product_list' %}" method="get" class="header-search">
+        <input type="text"
+               name="q"
+               value="{{ request.GET.q|default:'' }}"
+               placeholder="Поиск витаминов, БАДов..."
+               aria-label="Поиск товаров">
+        <button type="submit" title="Найти">🔍</button>
+      </form>
 
       <div class="nav-group">
         <a href="{% url 'cart:cart_detail' %}" class="cart-nav-btn">

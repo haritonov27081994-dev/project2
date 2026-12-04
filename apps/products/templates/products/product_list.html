@@ -1,21 +1,29 @@
 {% extends "products/base.html" %}
 
 {% block page_title %}
-  iБАД | {% if current_category %}{{ current_category.name }}{% else %}Каталог добавок{% endif %}
+  iБАД | {% if search_query %}Поиск: {{ search_query }}{% elif current_category %}{{ current_category.name }}{% else %}Каталог добавок{% endif %}
 {% endblock page_title %}
 
 {% block page_content %}
-  <h1 style="color: #2e7d32;">
-    {% if current_category %}
-      Категория: {{ current_category.name }}
-    {% else %}
-      Каталог биологически активных добавок
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <h1 style="color: #2e7d32;">
+      {% if search_query %}
+        Результаты поиска по запросу «{{ search_query }}»
+      {% elif current_category %}
+        Категория: {{ current_category.name }}
+      {% else %}
+        Каталог биологически активных добавок
+      {% endif %}
+    </h1>
+
+    {% if search_query %}
+      <a href="{% url 'products:product_list' %}" class="btn-cancel">✕ Сбросить поиск</a>
     {% endif %}
-  </h1>
+  </div>
 
   {% if categories %}
     <div class="category-bar">
-      <a href="{% url 'products:product_list' %}" class="category-pill {% if not current_category %}active{% endif %}">
+      <a href="{% url 'products:product_list' %}" class="category-pill {% if not current_category and not search_query %}active{% endif %}">
         Все товары
       </a>
       {% for cat in categories %}
@@ -88,8 +96,8 @@
     {% if is_paginated %}
       <div class="pagination">
         {% if page_obj.has_previous %}
-          <a href="?page=1" class="page-link">&laquo; Первая</a>
-          <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&larr; Назад</a>
+          <a href="?{% if search_query %}q={{ search_query }}&{% endif %}page=1" class="page-link">&laquo; Первая</a>
+          <a href="?{% if search_query %}q={{ search_query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-link">&larr; Назад</a>
         {% endif %}
 
         <span class="page-current">
@@ -97,13 +105,19 @@
         </span>
 
         {% if page_obj.has_next %}
-          <a href="?page={{ page_obj.next_page_number }}" class="page-link">Вперед &rarr;</a>
-          <a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">Последняя &raquo;</a>
+          <a href="?{% if search_query %}q={{ search_query }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-link">Вперед &rarr;</a>
+          <a href="?{% if search_query %}q={{ search_query }}&{% endif %}page={{ page_obj.paginator.num_pages }}" class="page-link">Последняя &raquo;</a>
         {% endif %}
       </div>
     {% endif %}
 
   {% else %}
-    <p style="margin-top: 20px;">В этой категории пока нет опубликованных товаров.</p>
+    <p style="margin-top: 20px;">
+      {% if search_query %}
+        По запросу «{{ search_query }}» ничего не найдено. Попробуйте изменить запрос.
+      {% else %}
+        В этой категории пока нет опубликованных товаров.
+      {% endif %}
+    </p>
   {% endif %}
 {% endblock page_content %}

@@ -854,10 +854,12 @@ button {
   font-size: 13px;
   line-height: 1.25;
   display: -webkit-box;
-  -webkit-line-clamp: 2; /* Ограничивает длинное название двумя строками */
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
 
 .rec-card h3 a {
   color: var(--primary);
@@ -866,4 +868,43 @@ button {
 
 .rec-card p {
   display: none; /* Скрываем длинное описание, чтобы квадрат оставался аккуратным */
+}
+
+/* Строка поиска в хедере */
+.header-search {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 20px;
+  padding: 3px 6px 3px 14px;
+  flex: 1;
+  max-width: 340px;
+  min-width: 200px;
+}
+
+.header-search input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: transparent;
+}
+
+.header-search button {
+  background-color: var(--primary-light);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.header-search button:hover {
+  background-color: var(--primary-border);
 }
