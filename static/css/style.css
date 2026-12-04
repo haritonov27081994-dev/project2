@@ -908,3 +908,96 @@ button {
 .header-search button:hover {
   background-color: var(--primary-border);
 }
+
+
+/* =========================================================
+   Адаптация под мобильные устройства (планшеты и смартфоны)
+   ========================================================= */
+@media (max-width: 768px) {
+  .site-header {
+    padding: 12px 15px;
+  }
+
+  .navbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .nav-group {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 100%;
+    text-align: center;
+    margin-right: 0;
+    margin-bottom: 4px;
+  }
+
+  /* Строка поиска на всю ширину экрана */
+  .header-search {
+    max-width: 100%;
+    width: 100%;
+    order: 3; /* Переносим поиск в нижний ряд шапки */
+  }
+
+  main {
+    padding: 18px 14px;
+  }
+
+  /* Карточки товаров в каталоге на всю ширину */
+  .catalog-container {
+    gap: 15px;
+  }
+
+  .product-card {
+    width: 100%;
+  }
+
+  /* Страница товара, формы и подтверждение удаления */
+  .detail-card,
+  .form-card,
+  .danger-card {
+    padding: 20px 16px;
+    margin: 15px auto;
+  }
+
+  .detail-card h1 {
+    font-size: 21px;
+  }
+
+  .detail-price {
+    font-size: 21px;
+  }
+
+  /* Строки товаров в корзине и личном кабинете */
+  .profile-product-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .profile-product-item > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .cart-summary {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  /* Мини-карточки рекомендаций: 2 ровных квадрата в ряд */
+  .rec-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .rec-card {
+    width: 100%;
+  }
+}
