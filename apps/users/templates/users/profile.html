@@ -8,7 +8,8 @@
       <h1>Личный кабинет</h1>
       <p><strong>Логин:</strong> {{ user.username }}</p>
       <p><strong>Email:</strong> {{ user.email|default:"Не указан" }}</p>
-      <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y H:i" }}</p>
+      <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}</p>
+
     </div>
 
     <!-- Раздел избранных товаров -->
