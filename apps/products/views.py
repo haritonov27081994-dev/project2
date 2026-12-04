@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import F, Sum, Count
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -7,6 +7,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib import messages
 from .models import Category, Product
 from .forms import ProductForm
+
 
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -69,6 +70,11 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
 
     def get_object(self, queryset=None):
         product = super().get_object(queryset)
+        # Учитываем каждый переход на страницу товара
+        Product.objects.filter(pk=product.pk).update(views_count=F('views_count') + 1)
+        product.refresh_from_db(fields=['views_count'])
+
+        # Если пользователь авторизован — записываем его в уникальные просмотры
         if self.request.user.is_authenticated:
             product.viewed_by_users.add(self.request.user)
         return product
@@ -95,7 +101,6 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
 
         for keyword, target_words, reason in synergy_rules:
             if keyword in title_lower:
-                # Фильтруем в Python с помощью .lower(), чтобы корректно искать кириллицу в SQLite
                 matches = [
                     p for p in all_published
                     if any(word in p.title.lower() for word in target_words)
@@ -113,6 +118,7 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         context['recommended_products'] = recommended_products
         context['synergy_reason'] = synergy_reason
         return context
+
 
 
 
@@ -189,3 +195,31 @@ class ToggleFavoriteView(LoginRequiredMixin, View):
 
 class CompatibilityView(TemplateView):
     template_name = 'products/compatibility.html'
+
+
+class AnalyticsView(StaffRequiredMixin, TemplateView):
+    """Минимальная аналитика просмотров и переходов для администраторов."""
+    template_name = 'products/analytics.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        products = Product.objects.annotate(
+            unique_users_count=Count('viewed_by_users', distinct=True),
+            favorites_count=Count('favorited_by', distinct=True)
+        ).order_by('-views_count', '-unique_users_count')
+
+        total_clicks = products.aggregate(total=Sum('views_count'))['total'] or 0
+        total_unique_views = sum(p.unique_users_count for p in products)
+
+        # Статистика по категориям
+        categories_stats = Category.objects.annotate(
+            products_count=Count('products', distinct=True),
+            category_clicks=Sum('products__views_count')
+        ).order_by('-category_clicks')
+
+        context['products'] = products
+        context['total_products'] = products.count()
+        context['total_clicks'] = total_clicks
+        context['total_unique_views'] = total_unique_views
+        context['categories_stats'] = categories_stats
+        return context

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block page_title %}{% endblock page_title %}</title>
   <link rel="icon" href="{% static 'images/favicon.png' %}">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=11">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
         <a href="{% url 'products:compatibility' %}" class="nav-link">Совместимость</a>
         {% if user.is_authenticated and user.is_staff %}
           <a href="{% url 'products:product_add' %}" class="nav-link-accent">+ Добавить товар</a>
+          <a href="{% url 'products:analytics' %}" class="nav-link-accent">📊 Аналитика</a>
         {% endif %}
       </div>
 

@@ -1,0 +1,102 @@
+{% extends "products/base.html" %} {% block page_title %}iБАД | Аналитика
+просмотров и переходов{% endblock page_title %} {% block page_content %}
+<div style="max-width: 960px; margin: 15px auto">
+  <h1 style="color: #2e7d32; margin-bottom: 20px">
+    📊 Аналитика переходов и просмотров
+  </h1>
+
+  <!-- Сводные карточки -->
+  <div class="analytics-summary">
+    <div class="stat-card">
+      <span class="stat-label">Всего товаров</span>
+      <span class="stat-value">{{ total_products }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Всего переходов в карточки</span>
+      <span class="stat-value">{{ total_clicks }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Уникальных просмотров (авториз.)</span>
+      <span class="stat-value">{{ total_unique_views }}</span>
+    </div>
+  </div>
+
+  <!-- Статистика по категориям -->
+  <h2 style="color: #2e7d32; font-size: 20px; margin: 30px 0 12px">
+    Интерес по категориям
+  </h2>
+  <div class="analytics-table-wrap">
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>Категория</th>
+          <th>Товаров в категории</th>
+          <th>Всего переходов</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories_stats %}
+        <tr>
+          <td>
+            <a
+              href="{% url 'products:product_list_by_category' category_slug=cat.slug %}"
+              style="color: #2e7d32; font-weight: bold; text-decoration: none"
+            >
+              {{ cat.name }}
+            </a>
+          </td>
+          <td>{{ cat.products_count }}</td>
+          <td><strong>{{ cat.category_clicks|default:0 }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3">Категорий пока нет.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Таблица по всем товарам -->
+  <h2 style="color: #2e7d32; font-size: 20px; margin: 30px 0 12px">
+    Рейтинг товаров по переходам
+  </h2>
+  <div class="analytics-table-wrap">
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Товар</th>
+          <th>Категория</th>
+          <th>Переходов (всего)</th>
+          <th>Уник. просмотров</th>
+          <th>В избранном</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in products %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <a
+              href="{% url 'products:product_detail' product_id=item.id %}"
+              style="color: #2e7d32; font-weight: bold; text-decoration: none"
+            >
+              {{ item.title }}
+            </a>
+          </td>
+          <td>{{ item.category.name|default:"—" }}</td>
+          <td><strong>{{ item.views_count }}</strong></td>
+          <td>{{ item.unique_users_count }}</td>
+          <td>{{ item.favorites_count }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">Товаров пока нет.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock page_content %}

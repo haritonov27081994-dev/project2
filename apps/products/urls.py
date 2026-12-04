@@ -13,4 +13,5 @@ urlpatterns = [
     path('products/<int:product_id>/remove/', views.ProductDeleteView.as_view(), name='product_remove'),
     path('products/<int:product_id>/favorite/', views.ToggleFavoriteView.as_view(), name='toggle_favorite'),
     path('compatibility/', views.CompatibilityView.as_view(), name='compatibility'),
+    path('products/analytics/', views.AnalyticsView.as_view(), name='analytics'),
 ]

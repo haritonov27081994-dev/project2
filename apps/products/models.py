@@ -67,6 +67,10 @@ class Product(models.Model):
         blank=True,
         verbose_name="Просмотрено пользователями"
     )
+    views_count = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Всего переходов (открытий)"
+    )
     favorited_by = models.ManyToManyField(
         User,
         related_name='favorite_products',

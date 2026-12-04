@@ -59,9 +59,11 @@
                 <strong>Бренд:</strong> {{ product.manufacturer.name }} ({{ product.manufacturer.country }})
               </p>
             {% endif %}
-            <p style="font-size: 12px; color: #777; margin-top: 4px;">
-              Продавец: {{ product.seller.username|default:"iБАД" }} | 👁 {{ product.viewed_by_users.count }}
-            </p>
+            {% if user.is_staff %}
+              <p style="font-size: 12px; color: #2e7d32; margin-top: 6px; font-weight: bold;">
+                👁 Переходов: {{ product.views_count }} (уник.: {{ product.viewed_by_users.count }})
+              </p>
+            {% endif %}
           </div>
 
           <div>
