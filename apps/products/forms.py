@@ -5,7 +5,7 @@ from .models import Product
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['title', 'category', 'manufacturer', 'price', 'image', 'description']
+        fields = ['title', 'category', 'manufacturer', 'price', 'stock', 'image', 'description']
 
         widgets = {
             'title': forms.TextInput(attrs={
@@ -14,6 +14,10 @@ class ProductForm(forms.ModelForm):
             'price': forms.NumberInput(attrs={
                 'placeholder': "0.00",
                 'step': "0.01"
+            }),
+            'stock': forms.NumberInput(attrs={
+                'placeholder': "10",
+                'min': "0"
             }),
             'image': forms.ClearableFileInput(attrs={
                 'accept': 'image/*'
@@ -29,6 +33,7 @@ class ProductForm(forms.ModelForm):
             'category': 'Категория',
             'manufacturer': 'Производитель',
             'price': 'Цена (руб)',
+            'stock': 'Остаток на складе (шт.)',
             'image': 'Фотография товара',
             'description': 'Описание и состав'
         }

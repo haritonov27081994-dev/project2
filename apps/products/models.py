@@ -83,6 +83,7 @@ class Product(models.Model):
     slug = models.SlugField(max_length=220, unique=True, blank=True, null=True, verbose_name="URL-метка (slug)")
     description = models.TextField(verbose_name="Описание товара")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Цена")
+    stock = models.PositiveIntegerField(default=10, verbose_name="Остаток на складе (шт.)")
     image = models.ImageField(
         upload_to='products/%Y/%m/%d/',
         verbose_name="Изображение товара",
@@ -100,6 +101,10 @@ class Product(models.Model):
     class Meta:
         verbose_name = 'товар'
         verbose_name_plural = 'товары'
+
+    @property
+    def in_stock(self):
+        return self.stock > 0
 
     def save(self, *args, **kwargs):
         if not self.slug:

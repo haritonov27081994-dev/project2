@@ -69,12 +69,28 @@
           <div>
             <div class="product-price-btn">Цена: {{ product.price }} руб.</div>
 
-            <button type="button"
-                    class="btn-primary js-add-to-cart"
-                    data-url="{% url 'cart:cart_add' product_id=product.id %}"
-                    style="width: 100%; margin-top: 8px; padding: 8px;">
-              🛒 Добавить в корзину
-            </button>
+            {% if product.in_stock %}
+              <p class="stock-label-{{ product.id }}" style="font-size: 13px; color: #2e7d32; font-weight: bold; margin: 8px 0 0 0; text-align: center;">
+                ✅ В наличии: {{ product.stock }} шт.
+              </p>
+              <button type="button"
+                      class="btn-primary js-add-to-cart"
+                      data-product-id="{{ product.id }}"
+                      data-url="{% url 'cart:cart_add' product_id=product.id %}"
+                      style="width: 100%; margin-top: 8px; padding: 8px;">
+                🛒 Добавить в корзину
+              </button>
+            {% else %}
+              <p class="stock-label-{{ product.id }}" style="font-size: 13px; color: #c62828; font-weight: bold; margin: 8px 0 0 0; text-align: center;">
+                ❌ Нет в наличии
+              </p>
+              <button type="button"
+                      class="btn-primary"
+                      disabled
+                      style="width: 100%; margin-top: 8px; padding: 8px; background-color: #ccc; cursor: not-allowed;">
+                Закончился
+              </button>
+            {% endif %}
 
             {% if user.is_authenticated %}
               <form action="{% url 'products:toggle_favorite' product_id=product.id %}" method="post" style="margin-top: 8px;">

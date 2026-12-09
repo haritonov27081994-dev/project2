@@ -1,5 +1,5 @@
-import json
 from decimal import Decimal
+from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
@@ -36,41 +36,59 @@ class CartDetailView(TemplateView):
 
 
 class CartAddAjaxView(View):
-    """Обработчик AJAX-запросов от JavaScript при нажатии 'Добавить в корзину'."""
+    """Добавляет 1 шт. в корзину и сразу уменьшает остаток на складе."""
     def post(self, request, product_id):
         product = get_object_or_404(Product, id=product_id, status='published')
+
+        if product.stock <= 0:
+            return JsonResponse({
+                'status': 'error',
+                'message': f'Товар «{product.title}» закончился на складе.'
+            }, status=400)
+
+        # Уменьшаем остаток на 1 шт.
+        Product.objects.filter(id=product.id).update(stock=F('stock') - 1)
+        product.refresh_from_db(fields=['stock'])
+
         cart = request.session.get('cart', {})
         pid_str = str(product.id)
-
         cart[pid_str] = cart.get(pid_str, 0) + 1
         request.session['cart'] = cart
         request.session.modified = True
 
-        total_items = sum(cart.values())
-
         return JsonResponse({
             'status': 'ok',
-            'product_title': product.title,
+            'product_id': product.id,
             'product_qty': cart[pid_str],
-            'total_items': total_items,
-            'message': f'Товар «{product.title}» добавлен в корзину!'
+            'remaining_stock': product.stock,
+            'total_items': sum(cart.values()),
+            'message': f'Товар «{product.title}» добавлен в корзину! (Осталось: {product.stock} шт.)'
         })
 
 
 class CartUpdateView(View):
-    """Увеличение, уменьшение или удаление позиции на странице самой корзины."""
+    """Изменение количества в корзине с пересчетом остатков на складе."""
     def post(self, request, product_id, action):
         cart = request.session.get('cart', {})
         pid_str = str(product_id)
 
         if pid_str in cart:
+            product = get_object_or_404(Product, id=product_id)
+
             if action == 'increase':
-                cart[pid_str] += 1
+                if product.stock > 0:
+                    Product.objects.filter(id=product.id).update(stock=F('stock') - 1)
+                    cart[pid_str] += 1
+                else:
+                    messages.warning(request, f'Товар «{product.title}» больше не остался на складе.')
             elif action == 'decrease':
+                Product.objects.filter(id=product.id).update(stock=F('stock') + 1)
                 cart[pid_str] -= 1
                 if cart[pid_str] <= 0:
                     del cart[pid_str]
             elif action == 'remove':
+                qty = cart[pid_str]
+                Product.objects.filter(id=product.id).update(stock=F('stock') + qty)
                 del cart[pid_str]
 
             request.session['cart'] = cart
@@ -80,9 +98,13 @@ class CartUpdateView(View):
 
 
 class CartClearView(View):
-    """Полная очистка корзины."""
+    """Очистка корзины с возвратом всех зарезервированных товаров на склад."""
     def post(self, request):
+        cart = request.session.get('cart', {})
+        for pid_str, qty in cart.items():
+            Product.objects.filter(id=int(pid_str)).update(stock=F('stock') + qty)
+
         request.session['cart'] = {}
         request.session.modified = True
-        messages.info(request, 'Корзина очищена.')
+        messages.info(request, 'Корзина очищена, товары возвращены на склад.')
         return redirect('cart:cart_detail')
