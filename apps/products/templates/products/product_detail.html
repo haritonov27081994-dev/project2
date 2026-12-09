@@ -38,8 +38,8 @@
             👁 Переходов: <strong>{{ product.views_count }}</strong> (уник. пользователей: <strong>{{ product.viewed_by_users.count }}</strong>)
           </p>
           <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="{% url 'products:product_edit' product_id=product.id %}" class="btn-sm-edit">✏️ Редактировать товар</a>
-            <a href="{% url 'products:product_remove' product_id=product.id %}" class="btn-sm-delete">🗑️ Удалить товар</a>
+            <a href="{% url 'products:product_edit' product_slug=product.slug %}" class="btn-sm-edit">✏️ Редактировать товар</a>
+            <a href="{% url 'products:product_remove' product_slug=product.slug %}" class="btn-sm-delete">🗑️ Удалить товар</a>
           </div>
         </div>
       {% endif %}
@@ -94,7 +94,7 @@
                   <span class="category-tag">{{ rec.category.name }}</span>
                 {% endif %}
                 <h3>
-                  <a href="{% url 'products:product_detail' product_id=rec.id %}">{{ rec.title }}</a>
+                  <a href="{% url 'products:product_detail' product_slug=rec.slug %}">{{ rec.title }}</a>
                 </h3>
                 <p>{{ rec.description|truncatewords:9 }}</p>
               </div>

@@ -9,7 +9,6 @@
       <p><strong>Логин:</strong> {{ user.username }}</p>
       <p><strong>Email:</strong> {{ user.email|default:"Не указан" }}</p>
       <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}</p>
-
     </div>
 
     <!-- Раздел избранных товаров -->
@@ -26,7 +25,7 @@
               {% endif %}
 
               <div>
-                <a href="{% url 'products:product_detail' item.id %}" style="font-size: 17px; font-weight: bold; color: #2e7d32; text-decoration: none;">{{ item.title }}</a>
+                <a href="{% url 'products:product_detail' product_slug=item.slug %}" style="font-size: 17px; font-weight: bold; color: #2e7d32; text-decoration: none;">{{ item.title }}</a>
                 <p style="margin-top: 4px; color: #555;">Цена: <strong>{{ item.price }} руб.</strong></p>
               </div>
             </div>
@@ -60,7 +59,7 @@
               {% endif %}
 
               <div>
-                <a href="{% url 'products:product_detail' product.id %}" style="font-size: 18px; font-weight: bold; color: #2e7d32; text-decoration: none;">{{ product.title }}</a>
+                <a href="{% url 'products:product_detail' product_slug=product.slug %}" style="font-size: 18px; font-weight: bold; color: #2e7d32; text-decoration: none;">{{ product.title }}</a>
                 <p style="margin-top: 4px; color: #555;">
                   Цена: <strong>{{ product.price }} руб.</strong> &nbsp;|&nbsp;
                   <span class="status-badge status-{{ product.status }}">{{ product.get_status_display }}</span>
@@ -69,8 +68,8 @@
             </div>
 
             <div style="display: flex; gap: 10px;">
-              <a href="{% url 'products:product_edit' product.id %}" class="btn-sm-edit">Редактировать</a>
-              <a href="{% url 'products:product_remove' product.id %}" class="btn-sm-delete">Удалить</a>
+              <a href="{% url 'products:product_edit' product_slug=product.slug %}" class="btn-sm-edit">Редактировать</a>
+              <a href="{% url 'products:product_remove' product_slug=product.slug %}" class="btn-sm-delete">Удалить</a>
             </div>
           </div>
         {% endfor %}
@@ -85,7 +84,7 @@
       {% if viewed_products %}
         <div style="display: flex; flex-wrap: wrap; gap: 12px;">
           {% for item in viewed_products %}
-            <a href="{% url 'products:product_detail' item.id %}" class="viewed-chip">
+            <a href="{% url 'products:product_detail' product_slug=item.slug %}" class="viewed-chip">
               {{ item.title }} — <strong>{{ item.price }} руб.</strong>
             </a>
           {% endfor %}

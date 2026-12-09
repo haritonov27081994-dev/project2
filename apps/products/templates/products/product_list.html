@@ -51,7 +51,7 @@
             {% endif %}
 
             <h2>
-              <a href="{% url 'products:product_detail' product_id=product.id %}">{{ product.title }}</a>
+              <a href="{% url 'products:product_detail' product_slug=product.slug %}">{{ product.title }}</a>
             </h2>
             <p><strong>Описание:</strong> {{ product.description|truncatewords:10 }}</p>
             {% if product.manufacturer %}

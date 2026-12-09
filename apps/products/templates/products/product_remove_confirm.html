@@ -15,7 +15,7 @@
         <button type="submit" class="btn-danger">Да, удалить окончательно</button>
       </form>
       
-      <a href="{% url 'products:product_detail' product_id=product.id %}" class="btn-cancel">Отмена</a>
+      <a href="{% url 'products:product_detail' product_slug=product.slug %}" class="btn-cancel">Отмена</a>
     </div>
   </div>
 {% endblock page_content %}

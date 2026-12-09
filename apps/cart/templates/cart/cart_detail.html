@@ -25,7 +25,7 @@
             {% endif %}
 
             <div>
-              <a href="{% url 'products:product_detail' item.product.id %}" style="font-size: 18px; font-weight: bold; color: #2e7d32; text-decoration: none;">
+              <a href="{% url 'products:product_detail' product_slug=item.product.slug %}" style="font-size: 18px; font-weight: bold; color: #2e7d32; text-decoration: none;">
                 {{ item.product.title }}
               </a>
               <p style="margin-top: 4px; color: #555;">

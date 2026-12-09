@@ -59,7 +59,7 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
     model = Product
     template_name = 'products/product_detail.html'
     context_object_name = 'product'
-    pk_url_kwarg = 'product_id'
+    slug_url_kwarg = 'product_slug'
 
     def test_func(self):
         product = self.get_object()
@@ -146,7 +146,7 @@ class ProductUpdateView(StaffRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'products/product_form.html'
-    pk_url_kwarg = 'product_id'
+    slug_url_kwarg = 'product_slug'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -160,19 +160,20 @@ class ProductUpdateView(StaffRequiredMixin, UpdateView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse_lazy('products:product_detail', kwargs={'product_id': self.object.id})
+        return reverse_lazy('products:product_detail', kwargs={'product_slug': self.object.slug})
 
 
 class ProductDeleteView(StaffRequiredMixin, DeleteView):
     model = Product
     template_name = 'products/product_remove_confirm.html'
     context_object_name = 'product'
-    pk_url_kwarg = 'product_id'
+    slug_url_kwarg = 'product_slug'
     success_url = reverse_lazy('products:product_list')
 
     def form_valid(self, form):
         messages.success(self.request, f'Товар «{self.object.title}» удален.')
         return super().form_valid(form)
+
 
 
 class ToggleFavoriteView(LoginRequiredMixin, View):

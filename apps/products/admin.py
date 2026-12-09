@@ -17,8 +17,9 @@ class ManufacturerAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'manufacturer', 'seller', 'price', 'status', 'created_at')
+    list_display = ('title', 'slug', 'category', 'manufacturer', 'price', 'status', 'created_at')
     list_filter = ('status', 'category', 'manufacturer', 'created_at')
-    search_fields = ('title', 'description', 'seller__username', 'manufacturer__name')
+    search_fields = ('title', 'description', 'manufacturer__name')
     list_editable = ('status',)
-    fields = ('seller', 'category', 'manufacturer', 'title', 'description', 'price', 'image', 'status')
+    prepopulated_fields = {'slug': ('title',)}
+    fields = ('seller', 'category', 'manufacturer', 'title', 'slug', 'description', 'price', 'image', 'status')
