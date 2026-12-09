@@ -31,4 +31,6 @@ class ProfileView(LoginRequiredMixin, TemplateView):
         context['user_products'] = Product.objects.filter(seller=self.request.user).order_by('-created_at')
         context['viewed_products'] = self.request.user.viewed_products.filter(status='published')
         context['favorite_products'] = self.request.user.favorite_products.filter(status='published')
+        context['orders'] = self.request.user.orders.prefetch_related('items__product')
+
         return context

@@ -68,7 +68,10 @@
             Итого к оплате: {{ total_price }} руб.
           </p>
         </div>
-        <a href="{% url 'products:product_list' %}" class="btn-primary">Продолжить покупки</a>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="{% url 'products:product_list' %}" class="btn-fav" style="padding: 10px 18px; font-size: 15px;">Продолжить покупки</a>
+          <a href="{% url 'orders:order_create' %}" class="btn-primary">Оформить заказ &rarr;</a>
+        </div>
       </div>
     {% else %}
       <div class="profile-info-card" style="text-align: center;">

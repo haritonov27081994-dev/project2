@@ -1,0 +1,51 @@
+{% extends "products/base.html" %}
+
+{% block page_title %}Оформление заказа — iБАД{% endblock page_title %}
+
+{% block page_content %}
+  <div style="max-width: 900px; margin: 15px auto;">
+    <a href="{% url 'cart:cart_detail' %}" style="color: #2e7d32; text-decoration: none; font-weight: bold;">&larr; Вернуться в корзину</a>
+
+    <h1 style="color: #2e7d32; margin: 15px 0 22px;">📦 Оформление заказа</h1>
+
+    <div class="order-layout">
+      <!-- Левая колонка: форма доставки -->
+      <div class="form-card" style="margin: 0; max-width: 100%;">
+        <h2 style="color: #2e7d32; font-size: 20px; margin-bottom: 18px;">Данные получателя</h2>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% for field in form %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="field-error">⚠️ {{ field.errors.0 }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <button type="submit" class="btn-primary btn-full">Подтвердить заказ ({{ total_price }} руб.)</button>
+        </form>
+      </div>
+
+      <!-- Правая колонка: состав заказа -->
+      <div class="profile-info-card" style="margin: 0; align-self: start;">
+        <h2 style="color: #2e7d32; font-size: 20px; margin-bottom: 15px;">Ваш заказ</h2>
+
+        {% for item in cart_items %}
+          <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #dcedc8; font-size: 14px;">
+            <span>{{ item.product.title }} &times; <strong>{{ item.quantity }}</strong></span>
+            <strong style="white-space: nowrap;">{{ item.subtotal }} руб.</strong>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top: 18px; font-size: 20px; font-weight: bold; color: #2e7d32; display: flex; justify-content: space-between;">
+          <span>Итого:</span>
+          <span>{{ total_price }} руб.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock page_content %}

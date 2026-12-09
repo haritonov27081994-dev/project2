@@ -7,6 +7,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('users/', include('apps.users.urls')),
     path('cart/', include('apps.cart.urls')),
+    path('orders/', include('apps.orders.urls')),
     path('', include('apps.products.urls')),
 ]
 

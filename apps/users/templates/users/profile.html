@@ -93,5 +93,37 @@
         <p style="color: #666;">Вы пока не просматривали карточки товаров.</p>
       {% endif %}
     </div>
+
+    <!-- Раздел заказов пользователя -->
+    <div style="margin-top: 40px;">
+      <h2 style="margin-bottom: 15px;">📦 Мои заказы ({{ orders.count }})</h2>
+      {% if orders %}
+        {% for order in orders %}
+          <div class="profile-product-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <strong style="font-size: 17px; color: #2e7d32;">Заказ №{{ order.id }}</strong>
+                <span style="font-size: 13px; color: #666; margin-left: 8px;">от {{ order.created_at|date:"d.m.Y" }}</span>
+              </div>
+              <div>
+                <span class="status-badge status-published">{{ order.get_status_display }}</span>
+                <strong style="margin-left: 12px; color: #2e7d32;">{{ order.get_total_cost }} руб.</strong>
+              </div>
+            </div>
+
+            <div style="font-size: 13px; color: #555; border-top: 1px solid #eee; padding-top: 8px;">
+              <strong>Состав:</strong>
+              {% for item in order.items.all %}
+                {{ item.product.title|default:"Товар" }} ({{ item.quantity }} шт.){% if not forloop.last %}, {% endif %}
+              {% endfor %}
+              <br>
+              <strong>Доставка:</strong> г. {{ order.city }}, {{ order.address }} ({{ order.get_payment_method_display }})
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color: #666;">У вас пока нет оформленных заказов.</p>
+      {% endif %}
+    </div>
   </div>
 {% endblock page_content %}
