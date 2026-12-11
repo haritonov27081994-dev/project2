@@ -189,7 +189,7 @@ class ToggleFavoriteView(LoginRequiredMixin, View):
         next_url = request.META.get('HTTP_REFERER')
         if next_url:
             return redirect(next_url)
-        return redirect('products:product_detail', product_id=product.id)
+        return redirect('products:product_detail', product_slug=product.slug)
 
 
 class CompatibilityView(TemplateView):
