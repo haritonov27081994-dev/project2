@@ -68,16 +68,13 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         user = self.request.user
         return user.is_authenticated and user.is_staff
 
-    def get_object(self, queryset=None):
-        product = super().get_object(queryset)
-        # Учитываем каждый переход на страницу товара
-        Product.objects.filter(pk=product.pk).update(views_count=F('views_count') + 1)
-        product.refresh_from_db(fields=['views_count'])
-
-        # Если пользователь авторизован — записываем его в уникальные просмотры
-        if self.request.user.is_authenticated:
-            product.viewed_by_users.add(self.request.user)
-        return product
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        # Увеличиваем счетчик переходов строго 1 раз за открытие страницы
+        Product.objects.filter(pk=self.object.pk).update(views_count=F('views_count') + 1)
+        if request.user.is_authenticated:
+            self.object.viewed_by_users.add(request.user)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -118,6 +115,7 @@ class ProductDetailView(UserPassesTestMixin, DetailView):
         context['recommended_products'] = recommended_products
         context['synergy_reason'] = synergy_reason
         return context
+
 
 
 
