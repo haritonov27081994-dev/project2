@@ -1,0 +1,33 @@
+{% extends "products/base.html" %}
+
+{% block page_title %}Обратная связь — iБАД{% endblock page_title %}
+
+{% block page_content %}
+  <div class="form-card" style="max-width: 560px;">
+    <h1>✉️ Обратная связь</h1>
+    <p style="color: #555; font-size: 14px; line-height: 1.5; margin-bottom: 22px;">
+      Остались вопросы по выбору витаминов, совместимости добавок или оформлению заказа? Напишите нам, и специалист iБАД ответит вам.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="field-error">⚠️ {{ field.errors.0 }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn-primary btn-full">Отправить сообщение</button>
+    </form>
+
+    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); font-size: 13px; color: #666;">
+      <p style="margin-bottom: 4px;"><strong>Телефон поддержки:</strong> +7 (351) 000-00-00 (Челябинск)</p>
+      <p><strong>Email:</strong> support@ibad-shop.ru</p>
+    </div>
+  </div>
+{% endblock page_content %}

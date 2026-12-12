@@ -222,3 +222,24 @@ class AnalyticsView(StaffRequiredMixin, TemplateView):
         context['total_unique_views'] = total_unique_views
         context['categories_stats'] = categories_stats
         return context
+
+
+class FeedbackCreateView(CreateView):
+    model = Feedback
+    form_class = FeedbackForm
+    template_name = 'products/feedback.html'
+    success_url = reverse_lazy('products:feedback')
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.user.is_authenticated:
+            initial['name'] = self.request.user.username
+            if self.request.user.email:
+                initial['contact'] = self.request.user.email
+        return initial
+
+    def form_valid(self, form):
+        if self.request.user.is_authenticated:
+            form.instance.user = self.request.user
+        messages.success(self.request, 'Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами в ближайшее время.')
+        return super().form_valid(form)

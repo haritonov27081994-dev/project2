@@ -119,3 +119,40 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
+
+
+class Feedback(models.Model):
+    SUBJECT_CHOICES = [
+        ('question', 'Вопрос по товару или дозировке'),
+        ('order', 'Вопрос по заказу и доставке'),
+        ('cooperation', 'Сотрудничество'),
+        ('other', 'Другое'),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='feedbacks',
+        verbose_name="Пользователь"
+    )
+    name = models.CharField(max_length=120, verbose_name="Ваше имя")
+    contact = models.CharField(max_length=150, verbose_name="Email или телефон для связи")
+    subject = models.CharField(
+        max_length=20,
+        choices=SUBJECT_CHOICES,
+        default='question',
+        verbose_name="Тема обращения"
+    )
+    message = models.TextField(verbose_name="Сообщение")
+    is_processed = models.BooleanField(default=False, verbose_name="Обработано")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата отправки")
+
+    class Meta:
+        verbose_name = 'обращение'
+        verbose_name_plural = 'обратная связь'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Обращение от {self.name} ({self.get_subject_display()})"

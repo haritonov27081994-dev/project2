@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Manufacturer, Product
+from .models import Category, Manufacturer, Product, Feedback
 
 
 @admin.register(Category)
@@ -23,3 +23,11 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ('status', 'stock')
     prepopulated_fields = {'slug': ('title',)}
     fields = ('seller', 'category', 'manufacturer', 'title', 'slug', 'description', 'price', 'stock', 'image', 'status')
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ('name', 'contact', 'subject', 'is_processed', 'created_at')
+    list_filter = ('is_processed', 'subject', 'created_at')
+    search_fields = ('name', 'contact', 'message')
+    list_editable = ('is_processed',)

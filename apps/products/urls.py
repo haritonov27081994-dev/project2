@@ -14,4 +14,7 @@ urlpatterns = [
     path('products/<slug:product_slug>/remove/', views.ProductDeleteView.as_view(), name='product_remove'),
     path('products/<int:product_id>/favorite/', views.ToggleFavoriteView.as_view(), name='toggle_favorite'),
     path('compatibility/', views.CompatibilityView.as_view(), name='compatibility'),
+    path('compatibility/', views.CompatibilityView.as_view(), name='compatibility'),
+    path('feedback/', views.FeedbackCreateView.as_view(), name='feedback'),
+
 ]

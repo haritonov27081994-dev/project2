@@ -17,6 +17,7 @@
         <a href="{% url 'products:home' %}" class="nav-link">Главная</a>
         <a href="{% url 'products:product_list' %}" class="nav-link">Каталог БАДов</a>
         <a href="{% url 'products:compatibility' %}" class="nav-link">Совместимость</a>
+        <a href="{% url 'products:feedback' %}" class="nav-link">Обратная связь</a>
         {% if user.is_authenticated and user.is_staff %}
           <a href="{% url 'products:product_add' %}" class="nav-link-accent">+ Добавить товар</a>
           <a href="{% url 'products:analytics' %}" class="nav-link-accent">📊 Аналитика</a>
@@ -71,6 +72,6 @@
     <p>&copy; 2026 iБАД — Интернет-магазин биологически активных добавок.</p>
   </footer>
 
-  <script src="{% static 'js/cart.js' %}?v=1"></script>
+  <script src="{% static 'js/cart.js' %}?v=4"></script>
 </body>
 </html>
