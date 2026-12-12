@@ -1,3 +1,4 @@
+
 from django.db.models import F, Sum, Count
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -5,8 +6,9 @@ from django.views import View
 from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib import messages
-from .models import Category, Product
-from .forms import ProductForm
+from .models import Category, Product, Feedback
+from .forms import ProductForm, FeedbackForm
+
 
 
 

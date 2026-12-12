@@ -1,6 +1,5 @@
 from django import forms
-from .models import Product
-
+from .models import Product, Feedback
 
 class ProductForm(forms.ModelForm):
     class Meta:
@@ -49,3 +48,14 @@ class ProductForm(forms.ModelForm):
         if price is not None and price <= 0:
             raise forms.ValidationError('Цена должна быть больше нуля.')
         return price
+
+
+class FeedbackForm(forms.ModelForm):
+    class Meta:
+        model = Feedback
+        fields = ['name', 'contact', 'subject', 'message']
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'Как к вам обращаться?'}),
+            'contact': forms.TextInput(attrs={'placeholder': 'example@mail.ru или +7 (900) 000-00-00'}),
+            'message': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Опишите ваш вопрос или предложение...'}),
+        }
