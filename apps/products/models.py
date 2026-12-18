@@ -121,6 +121,9 @@ class Product(models.Model):
         return f"{self.title} ({self.get_status_display()})"
 
 
+
+
+
 class Feedback(models.Model):
     SUBJECT_CHOICES = [
         ('question', 'Вопрос по товару или дозировке'),
